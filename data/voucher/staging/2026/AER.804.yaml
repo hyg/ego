@@ -1,0 +1,17 @@
+date: 2026-11-28
+VoucherID: 4500000540202611287193689720
+AccountingSoftwareID: 
+AccountingEntry:
+  debit:
+    - AccountTitle: donation.parent
+      asset: rmb
+      amount: 180.00
+  credit:
+    - AccountTitle: 微信零钱
+      asset: rmb
+      amount: 180.00
+comment:
+  - name: 鱼油
+    amount: 90.9
+    unit: g
+    asset: 180.00
