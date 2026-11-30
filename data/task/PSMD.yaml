@@ -93,8 +93,16 @@ todos:
     history_drafts:
       - 2026/20261104.01.md
   - name: evaluate toolset
-    amount: 60
-    status: in_progress
+    amount: 0
+    status: completed
+    time_slices:
+      - date: '20261130'
+        amount: 60
+        template: 1e
+        token_cost: 60
+        draft: /home/huangyg/git/draft/2026/20261130.01.md
+    history_drafts:
+      - /home/huangyg/git/draft/2026/20261130.01.md
   - name: term + COM matedata -> deploy metadata -> deploy view
     amount: 195
     status: pending
@@ -376,4 +384,4 @@ derivation:
   source: null
   type: null
   trigger: null
-token_balance: 3510
+token_balance: 3450
