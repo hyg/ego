@@ -17,9 +17,13 @@ contract:
     - SOP engine
 children: []
 todos:
+  - name: 消费者自主管理健康生活平台项目准备
+    amount: 60
+    status: pending
+    time_slices: []
   - name: 权利分配语法 & engine
     amount: 0
-    status: completed
+    status: pending
     time_slices:
       - date: '20260402'
         amount: 90
@@ -54,7 +58,7 @@ todos:
       - 2026/20261111.01.md
   - name: 部署语法
     amount: 0
-    status: completed
+    status: pending
     time_slices:
       - date: '20260403'
         amount: 60
@@ -83,7 +87,7 @@ todos:
       - 2026/20260929.01.md
   - name: SOP engine
     amount: 0
-    status: completed
+    status: pending
     time_slices:
       - date: '20261104'
         amount: 60
@@ -192,14 +196,20 @@ todos:
       - 2025/20250505.02.md
   - name: 整理default模型
     amount: 60
-    status: pending
-    time_slices: []
+    status: in_progress
+    time_slices:
+      - date: '20261202'
+        amount: 30
+        template: 1e
+        token_cost: 30
+        draft: /home/huangyg/git/draft/2026/20261202.01.md
     history_drafts:
       - 2024/10/20241007.01.md
       - 2024/10/20241010.02.md
       - 2024/10/20241011.01.md
       - 2024/11/20241106.01.md
       - 2025/20250704.01.md
+      - /home/huangyg/git/draft/2026/20261202.01.md
   - name: 根据香港《公司條例》调整1609的部署方案 https://www.elegislation.gov.hk/hk/cap622
     amount: 60
     status: pending
@@ -384,4 +394,4 @@ derivation:
   source: null
   type: null
   trigger: null
-token_balance: 3450
+token_balance: 3420

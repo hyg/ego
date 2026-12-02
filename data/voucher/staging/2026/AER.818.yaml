@@ -1,0 +1,31 @@
+date: '2026-12-02'
+VoucherID: ''
+AccountingEntry:
+  debit:
+    - AccountTitle: PSMD
+      asset: time
+      amount: 30
+    - AccountTitle: raw
+      asset: token
+      amount: 30
+    - AccountTitle: PSMD
+      asset: artifact.draft
+      amount: 1
+  credit:
+    - AccountTitle: raw
+      asset: time
+      amount: 30
+    - AccountTitle: PSMD
+      asset: token
+      amount: 30
+    - AccountTitle: PSMD
+      asset: time
+      amount: 30
+comment:
+  - type: work
+    task: PSMD
+    todo: 整理default模型
+    time: 30
+    token: 30
+    artifact: /home/huangyg/git/draft/2026/20261202.01.md
+sourceDate: '2026-12-02'
