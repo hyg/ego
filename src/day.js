@@ -222,7 +222,7 @@ module.exports = {
                     // 获取todo的readme
                     let todoObj = task.getTodo(selected.task_id, selected.todo_name);
                     if (todoObj && todoObj.history_drafts && todoObj.history_drafts.length > 0) {
-                        timeperiod.readme = todoObj.history_drafts.map(d => "read ../../draft/" + d);
+                        timeperiod.readme = todoObj.history_drafts.map(d => "read ../../draft/" + draft.normalizeDraftPath(d));
                     }
                 } else {
                     // 没有可用todo，跳过该时间片

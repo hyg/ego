@@ -1,5 +1,6 @@
 const assert = require('assert');
 const draft = require('./draft.js');
+const config = require('./config.js');
 
 let passed = 0;
 let failed = 0;
@@ -17,6 +18,21 @@ function test(name, fn) {
 }
 
 console.log('=== draft.js 测试 ===');
+
+test('normalizeDraftPath - 绝对路径转为相对路径', () => {
+    const abs = config.draftrepopath + '2026/20261202.01.md';
+    assert.strictEqual(draft.normalizeDraftPath(abs), '2026/20261202.01.md');
+});
+
+test('normalizeDraftPath - 去除 ../../draft/ 前缀', () => {
+    assert.strictEqual(draft.normalizeDraftPath('../../draft/2026/20261202.01.md'), '2026/20261202.01.md');
+});
+
+test('resolveDraftPath - 绝对路径和相对路径均能正确解析', () => {
+    const abs = config.draftrepopath + '2026/20261202.01.md';
+    assert.strictEqual(draft.resolveDraftPath(abs), abs);
+    assert.strictEqual(draft.resolveDraftPath('2026/20261202.01.md'), abs);
+});
 
 test('assembleHistoryDrafts - 汇编历史手稿', () => {
     const content = draft.assembleHistoryDrafts('PSMD', 'term + COM matedata -> deploy metadata -> deploy view');

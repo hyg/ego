@@ -3,6 +3,7 @@ const yaml = require('js-yaml');
 const path = require('path');
 const journal = require('./journal.js');
 const taskModule = require('./task.js');
+const draftModule = require('./draft.js');
 
 const args = process.argv.slice(2);
 const task = args.find(a => a.startsWith('--task='))?.split('=')[1] || 'scan';
@@ -478,10 +479,7 @@ if (task === 'fix-task') {
                 if (!taskTodoSlices[ts.task][ts.todo]) taskTodoSlices[ts.task][ts.todo] = [];
                 
                 // 规范化 draft 路径
-                let draftPath = ts.output;
-                if (draftPath.startsWith('../../draft/')) {
-                    draftPath = draftPath.substring('../../draft/'.length);
-                }
+                let draftPath = draftModule.normalizeDraftPath(ts.output);
                 
                 taskTodoSlices[ts.task][ts.todo].push({
                     date: dateStr,
@@ -528,6 +526,23 @@ if (task === 'fix-task') {
             
             if (!todo.time_slices) todo.time_slices = [];
             if (!todo.history_drafts) todo.history_drafts = [];
+            
+            // 规范化已有的 time_slices / history_drafts 路径（修复绝对路径）
+            for (const s of todo.time_slices) {
+                if (s.draft) {
+                    const normalized = draftModule.normalizeDraftPath(s.draft);
+                    if (normalized !== s.draft) {
+                        s.draft = normalized;
+                        taskChanged = true;
+                    }
+                }
+            }
+            const normalizedDrafts = todo.history_drafts.map(d => draftModule.normalizeDraftPath(d));
+            const dedupedDrafts = [...new Set(normalizedDrafts)];
+            if (JSON.stringify(dedupedDrafts) !== JSON.stringify(todo.history_drafts)) {
+                todo.history_drafts = dedupedDrafts;
+                taskChanged = true;
+            }
             
             for (const expected of expectedSlices) {
                 // 检查 time_slice 是否已存在

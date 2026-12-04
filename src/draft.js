@@ -1,4 +1,5 @@
 const fs = require('fs');
+const path = require('path');
 const yaml = require('js-yaml');
 const config = require('./config.js');
 const task = require('./task.js');
@@ -11,6 +12,39 @@ function log(...s) {
 module.exports = {
     debug: false,
     
+    // 将手稿路径规范化为相对 draft 仓库根目录的路径（如 2026/20261202.01.md）
+    normalizeDraftPath: function (draftPath) {
+        if (!draftPath) return draftPath;
+        
+        let p = draftPath.replace(/\\/g, '/');
+        
+        // 绝对路径：若位于 draft 仓库下，转为相对路径
+        if (path.isAbsolute(p)) {
+            const root = config.draftrepopath.replace(/\\/g, '/').replace(/\/?$/, '/');
+            if (p.startsWith(root)) {
+                return p.substring(root.length);
+            }
+            // 无法识别的绝对路径保持原样
+            return draftPath;
+        }
+        
+        // 兼容 ../../draft/ 前缀
+        while (p.startsWith('../../draft/')) {
+            p = p.substring('../../draft/'.length);
+        }
+        
+        return p;
+    },
+    
+    // 解析手稿的完整路径（支持相对路径和绝对路径）
+    resolveDraftPath: function (draftPath) {
+        if (!draftPath) return draftPath;
+        if (path.isAbsolute(draftPath)) {
+            return draftPath;
+        }
+        return config.draftrepopath + this.normalizeDraftPath(draftPath);
+    },
+    
     // 汇编历史手稿（供initdraft使用）
     assembleHistoryDrafts: function (taskId, todoName) {
         const historyDrafts = task.getHistoryDrafts(taskId, todoName);
@@ -21,10 +55,10 @@ module.exports = {
         let content = "## 历史工作记录\n\n";
         
         for (const draftPath of historyDrafts) {
-            const fullPath = config.draftrepopath + draftPath;
+            const fullPath = this.resolveDraftPath(draftPath);
             if (fs.existsSync(fullPath)) {
                 const draftContent = fs.readFileSync(fullPath, 'utf8');
-                const fileName = draftPath.split('/').pop();
+                const fileName = this.normalizeDraftPath(draftPath).split('/').pop();
                 content += `### ${fileName}\n\n`;
                 content += draftContent + '\n\n---\n\n';
             }
@@ -48,10 +82,10 @@ module.exports = {
             initialContent += `## 历史工作记录\n\n`;
             
             for (const draftPath of historyDrafts) {
-                const fullPath = config.draftrepopath + draftPath;
+                const fullPath = this.resolveDraftPath(draftPath);
                 if (fs.existsSync(fullPath)) {
                     const content = fs.readFileSync(fullPath, 'utf8');
-                    const fileName = draftPath.split('/').pop();
+                    const fileName = this.normalizeDraftPath(draftPath).split('/').pop();
                     initialContent += `### ${fileName}\n\n`;
                     initialContent += content + '\n\n---\n\n';
                 }
@@ -91,7 +125,7 @@ module.exports = {
     
     // 读取draft内容
     readDraftContent: function (draftPath) {
-        const fullPath = config.draftrepopath + draftPath;
+        const fullPath = this.resolveDraftPath(draftPath);
         try {
             if (fs.existsSync(fullPath)) {
                 return fs.readFileSync(fullPath, 'utf8');

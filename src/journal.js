@@ -4,6 +4,7 @@ const path = require('path');
 const config = require('./config.js');
 const asset = require('./asset.js');
 const task = require('./task.js');
+const draft = require('./draft.js');
 const season = require('./season.js');
 
 function log(...s) {
@@ -405,11 +406,8 @@ module.exports = {
             taskData.todos = [];
         }
         
-        // 规范化draft路径（去除 ../../draft/ 前缀）
-        let draftPath = action.draft;
-        if (draftPath && draftPath.startsWith('../../draft/')) {
-            draftPath = draftPath.substring('../../draft/'.length);
-        }
+        // 规范化draft路径（绝对路径或 ../../draft/ 前缀 → 相对 draft 仓库根目录）
+        let draftPath = draft.normalizeDraftPath(action.draft);
         
         // 查找现有todo
         let todo = taskData.todos.find(t => t.name === action.todo_name);
@@ -430,8 +428,8 @@ module.exports = {
                     todo.time_slices = [];
                 }
                 const normalizedSlice = { ...action.time_slice };
-                if (normalizedSlice.draft && normalizedSlice.draft.startsWith('../../draft/')) {
-                    normalizedSlice.draft = normalizedSlice.draft.substring('../../draft/'.length);
+                if (normalizedSlice.draft) {
+                    normalizedSlice.draft = draft.normalizeDraftPath(normalizedSlice.draft);
                 }
                 
                 // 检查是否已存在相同日期和draft的时间片
@@ -449,12 +447,7 @@ module.exports = {
                     todo.history_drafts = [];
                 }
                 // 清理并规范化所有现有路径，然后去重
-                const normalized = todo.history_drafts.map(d => {
-                    if (d.startsWith('../../draft/')) {
-                        return d.substring('../../draft/'.length);
-                    }
-                    return d;
-                });
+                const normalized = todo.history_drafts.map(d => draft.normalizeDraftPath(d));
                 todo.history_drafts = [...new Set(normalized)];
                 
                 // 追加新路径
@@ -467,8 +460,8 @@ module.exports = {
             let normalizedTimeSlice = null;
             if (action.actualTime > 0 && action.time_slice) {
                 normalizedTimeSlice = { ...action.time_slice };
-                if (normalizedTimeSlice.draft && normalizedTimeSlice.draft.startsWith('../../draft/')) {
-                    normalizedTimeSlice.draft = normalizedTimeSlice.draft.substring('../../draft/'.length);
+                if (normalizedTimeSlice.draft) {
+                    normalizedTimeSlice.draft = draft.normalizeDraftPath(normalizedTimeSlice.draft);
                 }
             }
             let normalizedDraftPath = (action.actualTime > 0 && draftPath) ? draftPath : null;

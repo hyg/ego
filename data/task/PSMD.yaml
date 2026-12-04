@@ -202,14 +202,14 @@ todos:
         amount: 30
         template: 1e
         token_cost: 30
-        draft: /home/huangyg/git/draft/2026/20261202.01.md
+        draft: 2026/20261202.01.md
     history_drafts:
       - 2024/10/20241007.01.md
       - 2024/10/20241010.02.md
       - 2024/10/20241011.01.md
       - 2024/11/20241106.01.md
       - 2025/20250704.01.md
-      - /home/huangyg/git/draft/2026/20261202.01.md
+      - 2026/20261202.01.md
   - name: 根据香港《公司條例》调整1609的部署方案 https://www.elegislation.gov.hk/hk/cap622
     amount: 60
     status: pending
