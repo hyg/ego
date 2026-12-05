@@ -1,0 +1,17 @@
+date: 2026-12-05
+VoucherID: 2005000420261205433001861469
+AccountingSoftwareID: 
+AccountingEntry:
+  debit:
+    - AccountTitle: PSMD
+      asset: rmb
+      amount: 1000.00
+  credit:
+    - AccountTitle: 银行存款
+      asset: rmb
+      amount: 1000.00
+comment:
+  - name: 健康创业会务费
+    amount: 1
+    unit: 人次
+    asset: 1000.00
