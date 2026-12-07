@@ -1,0 +1,49 @@
+date: '20261207'
+mode: '1'
+plan: 1e
+time:
+  - begin: '20261207120900'
+    amount: 15
+    type: free
+    name: 休整
+  - begin: '20261207122400'
+    amount: 60
+    type: prepare
+    name: 备餐、运动
+  - begin: '20261207132400'
+    amount: 45
+    type: food
+    name: 午餐
+  - begin: '20261207140900'
+    amount: 45
+    type: discuss
+    name: 会议、自习
+  - begin: '20261207145400'
+    amount: 65
+    type: free
+    name: 休整
+  - begin: '20261207160000'
+    amount: 60
+    redo: 60
+    type: work
+    name: 静默工作
+    task: PSMD
+    todo: 整理default模型
+    readme:
+      - read ../../draft/2024/10/20241007.01.md
+      - read ../../draft/2024/10/20241010.02.md
+      - read ../../draft/2024/10/20241011.01.md
+      - read ../../draft/2024/11/20241106.01.md
+      - read ../../draft/2025/20250704.01.md
+      - read ../../draft/2026/20261202.01.md
+    output: /home/huangyg/git/draft/2026/20261207.01.md
+    namelink: http://simp.ly/p/4QDThK
+  - begin: '20261207170000'
+    amount: 120
+    type: food
+    name: 晚餐
+  - begin: '20261207190000'
+    amount: 15
+    type: check
+    name: 讨论、整理提交
+    output: /home/huangyg/git/draft/2026/20261207.02.md

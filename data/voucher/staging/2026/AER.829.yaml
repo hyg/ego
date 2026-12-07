@@ -1,0 +1,17 @@
+date: 2026-12-07
+VoucherID: 4500000624202612074100107745
+AccountingSoftwareID: 
+AccountingEntry:
+  debit:
+    - AccountTitle: raw.food
+      asset: rmb
+      amount: 17.60
+  credit:
+    - AccountTitle: 微信零钱
+      asset: rmb
+      amount: 17.60
+comment:
+  - name: 秋葵
+    amount: 76
+    unit: 根
+    asset: 17.60

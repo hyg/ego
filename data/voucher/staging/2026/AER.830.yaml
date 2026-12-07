@@ -1,0 +1,17 @@
+date: 2026-12-07
+VoucherID: 4500000614202612078955952836
+AccountingSoftwareID: 
+AccountingEntry:
+  debit:
+    - AccountTitle: raw.site.bj1
+      asset: rmb
+      amount: 7.20
+  credit:
+    - AccountTitle: 微信零钱
+      asset: rmb
+      amount: 7.20
+comment:
+  - name: 防水密封条
+    amount: 10
+    unit: 米
+    asset: 7.20

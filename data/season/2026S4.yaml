@@ -573,7 +573,7 @@ time:
     learn: 2000
     js: 1000
   sold:
-    PSMD: 240
+    PSMD: 300
     ego: 60
     infra: 0
     xuemen: 330
