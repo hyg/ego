@@ -1,0 +1,17 @@
+date: 2026-12-11
+VoucherID: 4500000588202612117171023032
+AccountingSoftwareID: 
+AccountingEntry:
+  debit:
+    - AccountTitle: raw.food
+      asset: rmb
+      amount: 7.88
+  credit:
+    - AccountTitle: 微信零钱
+      asset: rmb
+      amount: 7.88
+comment:
+  - name: 去皮鸭腿
+    amount: 1200
+    unit: g
+    asset: 7.88
