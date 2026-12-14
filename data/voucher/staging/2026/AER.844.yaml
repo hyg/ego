@@ -1,0 +1,17 @@
+date: 2026-12-12
+VoucherID: 4500000656202612129510011857
+AccountingSoftwareID: 
+AccountingEntry:
+  debit:
+    - AccountTitle: raw.site.bj1
+      asset: rmb
+      amount: 2.90
+  credit:
+    - AccountTitle: 微信零钱
+      asset: rmb
+      amount: 2.90
+comment:
+  - name: 电子点火器
+    amount: 1
+    unit: 个
+    asset: 2.90

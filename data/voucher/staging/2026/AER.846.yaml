@@ -1,0 +1,17 @@
+date: 2026-12-12
+VoucherID: 4500000403202612121351113522
+AccountingSoftwareID: 
+AccountingEntry:
+  debit:
+    - AccountTitle: raw.site.bj1
+      asset: rmb
+      amount: 5.30
+  credit:
+    - AccountTitle: 微信零钱
+      asset: rmb
+      amount: 5.30
+comment:
+  - name: 弹力圈
+    amount: 1
+    unit: 套
+    asset: 5.30

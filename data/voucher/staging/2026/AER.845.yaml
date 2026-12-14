@@ -1,0 +1,17 @@
+date: 2026-12-12
+VoucherID: 4500000650202612126859410992
+AccountingSoftwareID: 
+AccountingEntry:
+  debit:
+    - AccountTitle: raw.supply
+      asset: rmb
+      amount: 3.90
+  credit:
+    - AccountTitle: 微信零钱
+      asset: rmb
+      amount: 3.90
+comment:
+  - name: 70克重洗碗布
+    amount: 1
+    unit: 卷
+    asset: 3.90

@@ -1,0 +1,33 @@
+date: 2026-12-13
+VoucherID: 4500000589202612137832732552
+AccountingSoftwareID: 
+AccountingEntry:
+  debit:
+    - AccountTitle: raw.food
+      asset: rmb
+      amount: 9.25
+  credit:
+    - AccountTitle: 微信零钱
+      asset: rmb
+      amount: 9.25
+comment:
+  - name: 油菜
+    amount: 500
+    unit: g
+    asset: 1.99
+  - name: 香芹
+    amount: 9250
+    unit: g
+    asset: 2.19
+  - name: 圆白菜
+    amount: 1000
+    unit: g
+    asset: 2.89
+  - name: 小白菜
+    amount: 300
+    unit: g
+    asset: 1.68
+  - name: 包装费
+    amount: 1
+    unit: 个
+    asset: 0.50
