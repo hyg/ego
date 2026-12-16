@@ -1,0 +1,29 @@
+date: '20261216'
+mode: '1'
+plan: 1f
+time:
+  - begin: '20261216152300'
+    amount: 15
+    type: free
+    name: 休整
+  - begin: '20261216153800'
+    amount: 60
+    type: prepare
+    name: 备餐、运动
+  - begin: '20261216163800'
+    amount: 45
+    type: food
+    name: 晚餐
+  - begin: '20261216172300'
+    amount: 45
+    type: discuss
+    name: 会议、自习
+  - begin: '20261216180800'
+    amount: 60
+    type: free
+    name: 休整
+  - begin: '20261216190800'
+    amount: 10
+    type: check
+    name: 讨论、整理提交
+    output: /home/huangyg/git/draft/2026/20261216.01.md

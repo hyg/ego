@@ -1,0 +1,17 @@
+date: 2026-12-16
+VoucherID: 19261216222010049297655617084248
+AccountingSoftwareID: 
+AccountingEntry:
+  debit:
+    - AccountTitle: raw.shell
+      asset: rmb
+      amount: 8.66
+  credit:
+    - AccountTitle: 微信零钱
+      asset: rmb
+      amount: 8.66
+comment:
+  - name: 棒球帽
+    amount: 1
+    unit: 个
+    asset: 8.66

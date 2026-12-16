@@ -1,0 +1,17 @@
+date: 2026-12-16
+VoucherID: 4500000237202612168644990913
+AccountingSoftwareID: 
+AccountingEntry:
+  debit:
+    - AccountTitle: donation.parent
+      asset: rmb
+      amount: 63.50
+  credit:
+    - AccountTitle: 微信零钱
+      asset: rmb
+      amount: 63.50
+comment:
+  - name: 大米
+    amount: 7500
+    unit: g
+    asset: 63.50
