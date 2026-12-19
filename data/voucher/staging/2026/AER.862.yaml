@@ -1,0 +1,17 @@
+date: 2026-12-18
+VoucherID: 4500000605202612182936431910
+AccountingSoftwareID: 
+AccountingEntry:
+  debit:
+    - AccountTitle: raw.supply
+      asset: rmb
+      amount: 2.70
+  credit:
+    - AccountTitle: 微信零钱
+      asset: rmb
+      amount: 2.70
+comment:
+  - name: 玉泽特护霜
+    amount: 45
+    unit: g
+    asset: 2.70
