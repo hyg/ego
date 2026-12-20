@@ -1,0 +1,17 @@
+date: 2026-12-20
+VoucherID: 4500000405202612206857602768
+AccountingSoftwareID: 
+AccountingEntry:
+  debit:
+    - AccountTitle: ego.it
+      asset: rmb
+      amount: 16.00
+  credit:
+    - AccountTitle: 微信零钱
+      asset: rmb
+      amount: 16.00
+comment:
+  - name: 笔记本快递
+    amount: 1
+    unit: 次
+    asset: 16.00
