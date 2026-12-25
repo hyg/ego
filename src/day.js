@@ -1,4 +1,5 @@
 const fs = require('fs');
+const path = require('path');
 const yaml = require('js-yaml');
 const config = require('./config.js');
 const util = require('./util.js');
@@ -46,9 +47,14 @@ module.exports = {
         //let dateStr = year + "" + month + "" + day;
         let dateStr = util.datestr(diff);
         log("dateStr:", dateStr);
+
+        
         let healthobj;
         let healthpath = config.rawrepopath + "health/" + util.parseTemplate(config.templates.health, { date: dateStr });
-        let lastfilename = config.rawrepopath + "health/.last.yaml";
+        //let lastfilename = config.rawrepopath + "health/.last.yaml";
+		//let healthpath = config.syncrawpath ;
+		let lastfilename = path.join(config.syncrawpath, 'health.last.yaml');
+
         try {
             if (fs.existsSync(healthpath)) {
                 healthobj = yaml.load(fs.readFileSync(healthpath, 'utf8', { schema: yaml.FAILSAFE_SCHEMA }));
@@ -86,7 +92,7 @@ module.exports = {
         let dayobj;
         try {
             if (fs.existsSync(dayfilename)) {
-                dayobj = yaml.load(fs.readFileSync(dayfilename, 'utf8', { schema: yaml.FAILSAFE_SCHEMA }));
+                dayobj = yaml.load(fs.readFileSync(dayfilename, 'utf8'));
             } else {
                 log("day obj is not exists.");
             }
@@ -106,7 +112,7 @@ module.exports = {
         }
         
         try {
-            let dayobj = yaml.load(fs.readFileSync(dayfilename, 'utf8', { schema: yaml.FAILSAFE_SCHEMA }));
+            let dayobj = yaml.load(fs.readFileSync(dayfilename, 'utf8'));
             return dayobj;
         } catch (e) {
             log("yaml read error:" + e);
@@ -115,6 +121,14 @@ module.exports = {
     },
     dumpdayobj: function (dayobj, diff = 0) {
         let dayfilename = this.dayfilename(diff);
+        this.dumpdayobjtofile(dayobj, dayfilename);
+    },
+    dumpdayobjbydate: function (dayobj, datestr) {
+        let year = datestr.slice(0, 4);
+        let dayfilename = config.daymetadatapath + year + "/" + util.parseTemplate(config.templates.dayMeta, { date: datestr });
+        this.dumpdayobjtofile(dayobj, dayfilename);
+    },
+    dumpdayobjtofile: function (dayobj, dayfilename) {
         let daystr = yaml.dump(dayobj, { 'lineWidth': -1 });
         if (this.debug == false) {
             fs.writeFileSync(dayfilename, daystr);
@@ -122,7 +136,6 @@ module.exports = {
         } else {
             log("debug, day object file: %s\n%s", dayfilename, daystr);
         }
-
     },
     makedayobj: function (mode, diff = 0) {
         season.debug = this.debug;
@@ -194,12 +207,13 @@ module.exports = {
             timeperiod.name = timeslice.name;
             if (timeslice.type == "check") {
                 draftcnt++
-                timeperiod.output = config.draftrepopath + date.slice(0, 4) + "/" + util.parseTemplate(config.templates.draft, { date: date, seq: draftcnt.toString().padStart(2, '0') });
+                timeperiod.output = config.syncdraftpath + util.parseTemplate(config.templates.draft, { date: date, seq: draftcnt.toString().padStart(2, '0') });
 
-                let draftstr = this.initdraft(timeperiod);
+                let draftstr = this.initdraft(timeperiod, date);
                 //log(draftstr);
 
                 if (this.debug == false) {
+                    fs.mkdirSync(path.dirname(timeperiod.output), { recursive: true });
                     fs.writeFileSync(timeperiod.output, draftstr);
                     log("save time slice draft file name:%s\n%s", timeperiod.output, draftstr);
                 } else {
@@ -229,18 +243,19 @@ module.exports = {
                     log("allocator returned null, no todo available for amount:", amount);
                     continue;
                 }
-                //timeperiod.output = config.draftrepopath + date.slice(0, 4) + "/" + date.slice(4, 6) + "/" + begintime + ".md";
+                //timeperiod.output = config.syncdraftpath + util.parseTemplate(config.templates.draft, { date: date, seq: draftcnt.toString().padStart(2, '0') });
                 draftcnt++;
-                timeperiod.output = config.draftrepopath + date.slice(0, 4) + "/" + util.parseTemplate(config.templates.draft, { date: date, seq: draftcnt.toString().padStart(2, '0') });
+                timeperiod.output = config.syncdraftpath + util.parseTemplate(config.templates.draft, { date: date, seq: draftcnt.toString().padStart(2, '0') });
 
                 // 新版本不再从season.todo删除，todo在task.yaml中管理
 
                 //let timestr = "## 计划 " + beginhour.toString().padStart(2, "0") + ":" + beginminute.toString().padStart(2, "0") + " ~ " + endhour.toString().padStart(2, "0") + ":" + endminute.toString().padStart(2, "0") + "\n" + timeperiod.subject + ": [" + timeperiod.title + "]\n\n";
                 //let timestr = "## " + timeperiod.subject + ": [" + timeperiod.title + "]\n\n";
-                let draftstr = this.initdraft(timeperiod);
+                let draftstr = this.initdraft(timeperiod, date);
                 //log(draftstr);
 
                 if (this.debug == false) {
+                    fs.mkdirSync(path.dirname(timeperiod.output), { recursive: true });
                     fs.writeFileSync(timeperiod.output, draftstr);
                     log("save time slice draft file name:%s\n%s", timeperiod.output, draftstr);
                 } else {
@@ -270,10 +285,45 @@ module.exports = {
 
         return dayobj;
     },
+    // 汇编过去七天check时间片的draft
+    assembleRecentCheckDrafts: function (dateStr) {
+        let draftstr = "## check: [零散笔记]\n\n";
+        if (!dateStr) return draftstr;
+
+        const baseDate = util.str2date(dateStr);
+        for (let offset = -7; offset <= -1; offset++) {
+            const prevDate = baseDate.add(offset, 'day').format('YYYYMMDD');
+            let prevDayobj = this.loaddayobjbydate(prevDate);
+            if (!prevDayobj || !prevDayobj.time) continue;
+
+            for (const timeperiod of prevDayobj.time) {
+                if (timeperiod.type !== 'check' || !timeperiod.output) continue;
+
+                let fullPath = draft.resolveDraftPath(timeperiod.output);
+                if (!fs.existsSync(fullPath)) {
+                    const paths = draft.getDraftPaths(timeperiod.output, prevDate);
+                    if (paths) {
+                        const syncPath = paths.syncPaths.find(p => fs.existsSync(p));
+                        if (syncPath) fullPath = syncPath;
+                    }
+                }
+                if (!fs.existsSync(fullPath)) continue;
+
+                const draftContent = fs.readFileSync(fullPath, 'utf8');
+                const fileName = path.basename(fullPath);
+                draftstr += `### ${fileName}\n\n${draftContent}\n\n---\n\n`;
+            }
+        }
+        return draftstr;
+    },
     initdraft: function (timeperiod, dateStr) {
         if (timeperiod.type == 'check') {
-            let draftstr = "## check: [零散笔记]\n\n";
-            return draftstr;
+            let checkDate = dateStr;
+            if (!checkDate && timeperiod.begin) {
+                checkDate = String(timeperiod.begin).slice(0, 8);
+            }
+            if (!checkDate) checkDate = util.datestr();
+            return this.assembleRecentCheckDrafts(checkDate);
         }
 
         // 新格式：使用task.todo字段，从task获取历史手稿
@@ -324,7 +374,9 @@ module.exports = {
 
             let draftstr = "";
             if (timeslice.type == "work") {
-                let draftfilename = config.draftrepopath + year + "/" + timeslice.begin + ".md";
+                let draftfilename = timeslice.output != null
+                    ? timeslice.output
+                    : config.draftrepopath + year + "/" + timeslice.begin + ".md";
                 
                 // 新格式：使用task.todo字段
                 if (isNewFormat(timeslice)) {
@@ -412,26 +464,14 @@ module.exports = {
         return dayplanstr;
     },
     // 时间片amount=0的：
-    //      - 删除output文件
+    //      - 删除同步区/正式区的output文件
     //      - 删除output字段
+    // 时间片amount>0的：
+    //      - 将同步区output文件移动到正式仓库 yyyy/ 下
+    //      - 更新output字段为正式路径
+    // 同时处理人工插入到同步区的手稿文件
     cleardayobj: function (dayobj) {
-        for (let i in dayobj.time) {
-            let timeperiod = dayobj.time[i];
-            if (timeperiod.amount == 0 && timeperiod.output != null) {
-                try {
-                    if (fs.existsSync(timeperiod.output)) {
-                        fs.unlinkSync(timeperiod.output);
-                    } else {
-                        log("output file not exists, skip delete:", timeperiod.output);
-                    }
-                } catch (error) {
-                    log("delete output file failed:", timeperiod.output, error.code);
-                }
-
-                delete timeperiod.output;
-            }
-        }
-
+        draft.finalizeDayDrafts(dayobj, this.debug);
         return dayobj;
     },
     makedaylog: function (dayobj) {
@@ -493,6 +533,7 @@ module.exports = {
         }
 
         season.dumpseasonobj(seasonobj, datestr);
+        this.dumpdayobjbydate(dayobj, datestr);
         // 新版本不使用waitinglist
         log("datestr:", datestr);
         let indexstr = this.makeindex(dayobj, "log");

@@ -65,6 +65,54 @@ test('getPrioritizedTodos - 获取优先级todo列表', () => {
     assert.ok(result.normal);
 });
 
+const fs = require('fs');
+const path = require('path');
+const os = require('os');
+
+test('normalizeDraftPath - 同步区平铺路径转为 yyyy/ 相对路径', () => {
+    const abs = config.syncdraftpath + '20261225.01.md';
+    assert.strictEqual(draft.normalizeDraftPath(abs), '2026/20261225.01.md');
+});
+
+test('finalizeDayDrafts - 移出已进行手稿并删除未进行手稿', () => {
+    const base = fs.mkdtempSync(path.join(os.tmpdir(), 'ego-draft-test-'));
+    const oldFormal = config.draftrepopath;
+    const oldSync = config.syncdraftpath;
+    try {
+        const formal = path.join(base, 'formal') + path.sep;
+        const sync = path.join(base, 'sync') + path.sep;
+        fs.mkdirSync(formal, { recursive: true });
+        fs.mkdirSync(sync, { recursive: true });
+        config.draftrepopath = formal;
+        config.syncdraftpath = sync;
+
+        fs.writeFileSync(path.join(sync, '20261225.01.md'), 'done');
+        fs.writeFileSync(path.join(sync, '20261225.02.md'), 'skipped');
+        fs.writeFileSync(path.join(sync, '20261225.03.md'), 'manual');
+
+        const dayobj = {
+            date: '20261225',
+            time: [
+                { begin: '20261225100000', amount: 60, type: 'work', output: path.join(sync, '20261225.01.md') },
+                { begin: '20261225110000', amount: 0, type: 'work', output: path.join(sync, '20261225.02.md') }
+            ]
+        };
+        draft.finalizeDayDrafts(dayobj);
+
+        assert.strictEqual(fs.existsSync(path.join(formal, '2026', '20261225.01.md')), true);
+        assert.strictEqual(fs.existsSync(path.join(sync, '20261225.01.md')), false);
+        assert.strictEqual(fs.existsSync(path.join(sync, '20261225.02.md')), false);
+        assert.strictEqual(fs.existsSync(path.join(formal, '2026', '20261225.02.md')), false);
+        assert.strictEqual(fs.existsSync(path.join(formal, '2026', '20261225.03.md')), true);
+        assert.strictEqual(dayobj.time[0].output, path.join(formal, '2026', '20261225.01.md'));
+        assert.strictEqual(dayobj.time[1].output, undefined);
+    } finally {
+        config.draftrepopath = oldFormal;
+        config.syncdraftpath = oldSync;
+        fs.rmSync(base, { recursive: true, force: true });
+    }
+});
+
 console.log('\n=== 测试结果 ===');
 console.log(`通过: ${passed}`);
 console.log(`失败: ${failed}`);

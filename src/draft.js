@@ -16,21 +16,41 @@ module.exports = {
     normalizeDraftPath: function (draftPath) {
         if (!draftPath) return draftPath;
         
-        let p = draftPath.replace(/\\/g, '/');
+        let p = String(draftPath).replace(/\\/g, '/');
         
-        // 绝对路径：若位于 draft 仓库下，转为相对路径
+        // 同步区平铺文件补上年份目录，保持与正式仓库路径结构一致
+        const addYearDir = function (rel) {
+            if (!rel.includes('/')) {
+                const m = rel.match(/^(\d{4})\d{4}\./);
+                if (m) return m[1] + '/' + rel;
+            }
+            return rel;
+        };
+        
+        // 绝对路径：若位于 draft 仓库或同步 draft 目录下，转为相对路径
         if (path.isAbsolute(p)) {
-            const root = config.draftrepopath.replace(/\\/g, '/').replace(/\/?$/, '/');
-            if (p.startsWith(root)) {
-                return p.substring(root.length);
+            const roots = [
+                { root: config.draftrepopath, sync: false },
+                { root: config.syncdraftpath, sync: true }
+            ];
+            for (const item of roots) {
+                if (!item.root) continue;
+                const root = String(item.root).replace(/\\/g, '/').replace(/\/?$/, '/');
+                if (p.startsWith(root)) {
+                    const rel = p.substring(root.length);
+                    return item.sync ? addYearDir(rel) : rel;
+                }
             }
             // 无法识别的绝对路径保持原样
             return draftPath;
         }
         
-        // 兼容 ../../draft/ 前缀
+        // 兼容 ../../draft/ 和 ../../sync/draft/ 前缀
         while (p.startsWith('../../draft/')) {
             p = p.substring('../../draft/'.length);
+        }
+        while (p.startsWith('../../sync/draft/')) {
+            p = addYearDir(p.substring('../../sync/draft/'.length));
         }
         
         return p;
@@ -42,7 +62,142 @@ module.exports = {
         if (path.isAbsolute(draftPath)) {
             return draftPath;
         }
-        return config.draftrepopath + this.normalizeDraftPath(draftPath);
+        return path.join(config.draftrepopath, this.normalizeDraftPath(draftPath));
+    },
+    
+    // 获取手稿在同步区和正式仓库的候选路径
+    getDraftPaths: function (draftPath, date) {
+        if (!draftPath) return null;
+        
+        const p = String(draftPath).replace(/\\/g, '/');
+        const basename = path.posix.basename(p);
+        if (!basename) return null;
+        
+        const year = String(date || basename.slice(0, 4)).slice(0, 4);
+        const syncPaths = [];
+        if (config.syncdraftpath) {
+            syncPaths.push(path.join(config.syncdraftpath, basename));
+            syncPaths.push(path.join(config.syncdraftpath, year, basename));
+        }
+        
+        return {
+            basename: basename,
+            year: year,
+            relative: year + '/' + basename,
+            syncPaths: syncPaths,
+            formalPath: config.draftrepopath ? path.join(config.draftrepopath, year, basename) : null
+        };
+    },
+    
+    // day over 时整理当天手稿：未进行的时间片删除，已进行的从同步区移到正式仓库
+    finalizeDayDrafts: function (dayobj, debug = false) {
+        const stats = { moved: 0, deleted: 0, warnings: 0 };
+        const date = String(dayobj.date || '');
+        if (!date || !config.draftrepopath) return stats;
+        
+        const year = date.slice(0, 4);
+        const formalDir = path.join(config.draftrepopath, year);
+        const skipBasenames = new Set();
+        
+        const removeFile = function (filepath, reason) {
+            if (!filepath || !fs.existsSync(filepath)) return;
+            try {
+                if (debug) {
+                    log("debug, delete draft (%s): %s", reason, filepath);
+                } else {
+                    fs.unlinkSync(filepath);
+                    log("delete draft (%s): %s", reason, filepath);
+                }
+                stats.deleted++;
+            } catch (e) {
+                stats.warnings++;
+                log("delete draft failed:", filepath, e.message);
+            }
+        };
+        
+        const moveFile = function (src, dest) {
+            if (!src || !dest || path.resolve(src) === path.resolve(dest)) return false;
+            try {
+                if (!debug) fs.mkdirSync(path.dirname(dest), { recursive: true });
+                if (debug) {
+                    log("debug, move draft: %s -> %s", src, dest);
+                } else {
+                    fs.copyFileSync(src, dest);
+                    fs.unlinkSync(src);
+                    log("move draft: %s -> %s", src, dest);
+                }
+                stats.moved++;
+                return true;
+            } catch (e) {
+                stats.warnings++;
+                log("move draft failed:", src, dest, e.message);
+                return false;
+            }
+        };
+        
+        for (const timeperiod of (dayobj.time || [])) {
+            if (!timeperiod.output) continue;
+            
+            const paths = this.getDraftPaths(timeperiod.output, date);
+            if (!paths) continue;
+            
+            const performed = Number(timeperiod.amount || 0) > 0;
+            if (!performed) {
+                skipBasenames.add(paths.basename);
+                for (const syncPath of paths.syncPaths) {
+                    removeFile(syncPath, 'time slice not performed');
+                }
+                removeFile(paths.formalPath, 'time slice not performed');
+                delete timeperiod.output;
+                continue;
+            }
+            
+            const syncPath = paths.syncPaths.find(p => fs.existsSync(p));
+            if (syncPath) {
+                if (moveFile(syncPath, paths.formalPath)) {
+                    timeperiod.output = paths.formalPath;
+                }
+            } else if (fs.existsSync(paths.formalPath)) {
+                timeperiod.output = paths.formalPath;
+            } else {
+                stats.warnings++;
+                log("draft file not found for time slice:", timeperiod.begin, timeperiod.output);
+            }
+        }
+        
+        // 处理人工插入到 sync/draft 区的当天手稿（按日期前缀识别）
+        if (config.syncdraftpath) {
+            const scanDirs = [
+                config.syncdraftpath,
+                path.join(config.syncdraftpath, year)
+            ];
+            const datePrefix = date + '.';
+            for (const dir of scanDirs) {
+                if (!fs.existsSync(dir)) continue;
+                let entries = [];
+                try {
+                    entries = fs.readdirSync(dir);
+                } catch (e) {
+                    log("read sync draft dir failed:", dir, e.message);
+                    continue;
+                }
+                for (const filename of entries) {
+                    if (!filename.startsWith(datePrefix) || !filename.endsWith('.md')) continue;
+                    if (skipBasenames.has(filename)) continue;
+                    const src = path.join(dir, filename);
+                    try {
+                        if (!fs.statSync(src).isFile()) continue;
+                    } catch (e) {
+                        continue;
+                    }
+                    const dest = path.join(formalDir, filename);
+                    moveFile(src, dest);
+                }
+            }
+        }
+        
+        log("finalize day drafts:", date, "moved:", stats.moved, "deleted:", stats.deleted, "warnings:", stats.warnings);
+        return stats;
     },
     
     // 汇编历史手稿（供initdraft使用）
