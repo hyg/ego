@@ -26,4 +26,4 @@ time:
     amount: 60
     type: check
     name: 讨论、整理提交
-    output: /home/huangyg/sync/draft/20261225.01.md
+    output: /home/huangyg/git/draft/2026/20261225.01.md

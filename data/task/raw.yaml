@@ -75,6 +75,11 @@ todos:
     status: pending
     time_slices: []
     history_drafts: []
+  - name: 工作环境重构：raw 配置/路径迁移到 note/env/pub/config.js
+    amount: 60
+    status: pending
+    time_slices: []
+    history_drafts: []
 income_source: ego购买时间
 derivation:
   source: null

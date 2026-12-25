@@ -291,7 +291,7 @@ module.exports = {
         if (!dateStr) return draftstr;
 
         const baseDate = util.str2date(dateStr);
-        for (let offset = -7; offset <= -1; offset++) {
+        for (let offset = -1; offset >= -7; offset--) {
             const prevDate = baseDate.add(offset, 'day').format('YYYYMMDD');
             let prevDayobj = this.loaddayobjbydate(prevDate);
             if (!prevDayobj || !prevDayobj.time) continue;
