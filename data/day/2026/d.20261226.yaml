@@ -1,0 +1,32 @@
+date: '20261226'
+mode: '1'
+plan: 1f
+time:
+  - begin: '20261226170300'
+    amount: 15
+    type: free
+    name: 休整
+  - begin: '20261226171800'
+    amount: 60
+    type: prepare
+    name: 备餐、运动
+  - begin: '20261226181800'
+    amount: 42
+    type: food
+    name: 晚餐
+  - begin: '20261226190000'
+    amount: 120
+    type: work
+    name: 会议
+    task: PSMD
+    todo: 健康创业项目熟悉会
+    output: /home/huangyg/git/draft/2026/20261226.a.md
+  - begin: '20261226211000'
+    amount: 60
+    type: free
+    name: 休整
+  - begin: '20261226221000'
+    amount: 60
+    type: check
+    name: 讨论、整理提交
+    output: /home/huangyg/git/draft/2026/20261226.01.md

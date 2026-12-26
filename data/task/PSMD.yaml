@@ -396,8 +396,19 @@ todos:
     status: pending
     time_slices: []
     history_drafts: []
+  - name: 健康创业项目熟悉会
+    status: completed
+    amount: 0
+    time_slices:
+      - date: '20261226'
+        amount: 120
+        template: 1f
+        token_cost: 120
+        draft: 2026/20261226.a.md
+    history_drafts:
+      - 2026/20261226.a.md
 derivation:
   source: null
   type: null
   trigger: null
-token_balance: 3360
+token_balance: 3240

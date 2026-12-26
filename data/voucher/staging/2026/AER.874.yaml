@@ -1,0 +1,31 @@
+date: '2026-12-26'
+VoucherID: ''
+AccountingEntry:
+  debit:
+    - AccountTitle: PSMD
+      asset: time
+      amount: 120
+    - AccountTitle: raw
+      asset: token
+      amount: 120
+    - AccountTitle: PSMD
+      asset: artifact.draft
+      amount: 1
+  credit:
+    - AccountTitle: raw
+      asset: time
+      amount: 120
+    - AccountTitle: PSMD
+      asset: token
+      amount: 120
+    - AccountTitle: PSMD
+      asset: time
+      amount: 120
+comment:
+  - type: work
+    task: PSMD
+    todo: 健康创业项目熟悉会
+    time: 120
+    token: 120
+    artifact: /home/huangyg/git/draft/2026/20261226.a.md
+sourceDate: '2026-12-26'
